@@ -1,6 +1,143 @@
-﻿Console.WriteLine("Bem vindo ao Mini Tamagotchi!");
-Console.WriteLine("Escreve o teu nome:");
-string nome = Console.ReadLine();
-Console.WriteLine($"Olá, {nome}!");
-Console.WriteLine("Escolhe um nome para o teu Tamagotchi:");
-string nomeTamagotchi = Console.ReadLine();
+﻿Console.OutputEncoding = System.Text.Encoding.UTF8; //para aceitar caracteres esquesitos
+Console.WriteLine("Bem vindo ao Mini Tamagotchi!");
+
+// Guarda o pet e o nome do jogador durante esta sessão
+Tamagotchi? tamagotchi = null;
+string nomeJogador = "";
+
+// Mostra o menu inicial até ser criado um novo pet
+while (tamagotchi == null)
+{
+    Console.WriteLine("Escolhe uma opção:");
+    Console.WriteLine("1. Continuar jogo");
+    Console.WriteLine("2. Iniciar novo jogo");
+
+    //verificar se escolha é valida
+    if (!int.TryParse(Console.ReadLine(), out int opcaoInicial))
+    {
+        Console.WriteLine("Escolha inválida.");
+        continue;
+    }
+
+    switch (opcaoInicial)
+    {
+        case 1:
+            //continuar o jogo está em processo...
+            Console.WriteLine("Esta opção ainda não está disponível.");
+            break;
+        case 2://novo jogo
+            Console.WriteLine("Escreve o teu nome:");
+            nomeJogador = Console.ReadLine() ?? "";
+            if (!Console.IsOutputRedirected)
+            {
+                Console.Clear();
+            }
+            Console.WriteLine($"Olá, {nomeJogador}!");
+
+            Console.WriteLine("Escolhe um nome para o teu pet:");
+            string nomeTamagotchi = Console.ReadLine() ?? "";
+
+            // Pede novamente o nome enquanto estiver vazio ou só tiver espaços
+            while (string.IsNullOrWhiteSpace(nomeTamagotchi))
+            {
+                Console.WriteLine("O nome do pet não pode ficar vazio.");
+                Console.WriteLine("Escolhe um nome para o teu pet:");
+                nomeTamagotchi = Console.ReadLine() ?? "";
+            }
+
+            tamagotchi = new Tamagotchi(nomeTamagotchi);
+            break;
+        default:
+            Console.WriteLine("Escolha inválida.");
+            break;
+    }
+}
+
+// Mantém o jogo aberto até o jogador escolher sair
+bool continuar = true;
+string? mensagemAcao = null;
+
+while (continuar)
+{
+    // Apresenta o pet e os estados atuais antes de abrir o menu de ações.
+    if (!Console.IsOutputRedirected)
+    {
+        Console.Clear();
+    }
+
+    if (mensagemAcao != null)
+    {
+        Console.WriteLine(mensagemAcao);
+        mensagemAcao = null;
+    }
+    else
+    {
+        Console.WriteLine($"Olá, {nomeJogador}!");
+        Console.WriteLine($"Este é {tamagotchi.Nome}.");
+    }
+
+    tamagotchi.MostrarStatus();
+    Console.WriteLine($"4 - Ver menu de {tamagotchi.Nome}");
+
+    // Aguarda a escolha para entrar no menu do pet
+    while (true)
+    {
+        if (int.TryParse(Console.ReadLine(), out int opcaoPet) && opcaoPet == 4)
+        {
+            break;
+        }
+
+        Console.WriteLine("Escreve 4 para ver o menu do teu pet.");
+    }
+
+    if (!Console.IsOutputRedirected)
+    {
+        Console.Clear();
+    }
+
+    bool voltarAtras = false;
+
+    // O menu de ações permanece aberto até voltar ao ecrã do pet ou sair
+    while (continuar && !voltarAtras)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"Menu de ações para {tamagotchi.Nome}:");
+        Console.WriteLine("1. Alimentar");
+        Console.WriteLine("2. Brincar");
+        Console.WriteLine("3. Dormir");
+        Console.WriteLine("4. Voltar atrás");
+        Console.WriteLine("5. Sair");
+
+        if (!int.TryParse(Console.ReadLine(), out int opcao))
+        {
+            Console.WriteLine("Escolha inválida.");
+            continue;
+        }
+
+        // Executa a ação escolhida pelo jogador
+        switch (opcao)
+        {
+            case 1:
+                mensagemAcao = tamagotchi.Alimentar();
+                voltarAtras = mensagemAcao != null;
+                break;
+            case 2:
+                mensagemAcao = tamagotchi.Brincar();
+                voltarAtras = true;
+                break;
+            case 3:
+                Console.WriteLine($"{tamagotchi.Nome} ainda não sabe dormir.");
+                break;
+            case 4:
+                voltarAtras = true;
+                break;
+            case 5:
+                continuar = false;
+                Console.WriteLine("Até à próxima!");
+                break;
+            default:
+                Console.WriteLine("Escolha inválida.");
+                break;
+        }
+    }
+}
