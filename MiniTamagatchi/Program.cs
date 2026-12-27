@@ -34,6 +34,28 @@ while (tamagotchi == null)
             }
             Console.WriteLine($"Olá, {nomeJogador}!");
 
+            string? especie = null;
+            while (especie == null)
+            {
+                Console.WriteLine("Escolhe uma espécie para o teu Tamagotchi:");
+                Console.WriteLine("Gato, Cachorro, Coelho, Pinguim ou Hamster");
+                string? escolhaEspecie = Console.ReadLine()?.Trim().ToLowerInvariant();
+                especie = escolhaEspecie switch
+                {
+                    "gato" => "Gato",
+                    "cachorro" => "Cachorro",
+                    "coelho" => "Coelho",
+                    "pinguim" => "Pinguim",
+                    "hamster" => "Hamster",
+                    _ => null
+                };
+
+                if (especie == null)
+                {
+                    Console.WriteLine("Espécie inválida. Escolhe uma das opções apresentadas.");
+                }
+            }
+
             Console.WriteLine("Escolhe um nome para o teu pet:");
             string nomeTamagotchi = Console.ReadLine() ?? "";
 
@@ -45,7 +67,7 @@ while (tamagotchi == null)
                 nomeTamagotchi = Console.ReadLine() ?? "";
             }
 
-            tamagotchi = new Tamagotchi(nomeTamagotchi);
+            tamagotchi = new Tamagotchi(nomeTamagotchi, especie);
             break;
         default:
             Console.WriteLine("Escolha inválida.");
@@ -73,7 +95,7 @@ while (continuar)
     else
     {
         Console.WriteLine($"Olá, {nomeJogador}!");
-        Console.WriteLine($"Este é {tamagotchi.Nome}.");
+        Console.WriteLine($"Este é {tamagotchi.Nome}, um {tamagotchi.Especie}.");
     }
 
     tamagotchi.MostrarStatus();

@@ -2,14 +2,16 @@ public class Tamagotchi
 {
     // Os estados só podem ser alterados dentro da classe, através das ações do pet
     public string Nome { get; set; }
+    public string Especie { get; }
     public int Fome { get; private set; }
     public int Felicidade { get; private set; }
     public int Energia { get; private set; }
 
     // Cria um pet com os três estados no valor inicial de 50
-    public Tamagotchi(string nome)
+    public Tamagotchi(string nome, string especie)
     {
         Nome = nome;
+        Especie = especie;
         Fome = 50;
         Felicidade = 50;
         Energia = 50;
