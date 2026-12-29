@@ -202,7 +202,15 @@ while (continuar)
 
         if (!int.TryParse(Console.ReadLine(), out int opcao))
         {
-            Console.WriteLine("Escolha inválida.");
+            Console.WriteLine(tamagotchi.Energia == 0
+                ? $"{tamagotchi.Nome} está sem energia."
+                : "Escolha inválida.");
+            continue;
+        }
+
+        if (tamagotchi.Energia == 0 && opcao != 3)
+        {
+            Console.WriteLine($"{tamagotchi.Nome} está sem energia.");
             continue;
         }
 
@@ -218,7 +226,8 @@ while (continuar)
                 voltarAtras = true;
                 break;
             case 3:
-                Console.WriteLine($"{tamagotchi.Nome} ainda não sabe dormir.");
+                mensagemAcao = tamagotchi.Dormir();
+                voltarAtras = true;
                 break;
             case 4:
                 try

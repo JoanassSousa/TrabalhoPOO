@@ -32,6 +32,11 @@ public class Tamagotchi
     // Diminui o estado de fome conforme o alimento escolhido
     public string? Alimentar()
     {
+        if (Energia == 0)
+        {
+            return $"{Nome} está sem energia.";
+        }
+
         if (!Console.IsOutputRedirected)
         {
             Console.Clear();
@@ -92,10 +97,21 @@ public class Tamagotchi
     // Brincar aumenta a felicidade e gasta energia, mantendo os valores entre 0 e 100.
     public string Brincar()
     {
+        if (Energia == 0)
+        {
+            return $"{Nome} está sem energia.";
+        }
+
         Felicidade = Math.Min(100, Felicidade + 10);
         Energia = Math.Max(0, Energia - 10);
 
         return $"{Nome} brincou!";
+    }
+
+    public string Dormir()
+    {
+        Energia = 100;
+        return $"{Nome} dormiu e recuperou a energia!";
     }
 
     public void MostrarStatus()
