@@ -17,6 +17,18 @@ public class Tamagotchi
         Energia = 50;
     }
 
+    internal void RestaurarEstado(int fome, int felicidade, int energia)
+    {
+        if (fome is < 0 or > 100 || felicidade is < 0 or > 100 || energia is < 0 or > 100)
+        {
+            throw new InvalidDataException("Os estados do Tamagotchi no ficheiro de save são inválidos.");
+        }
+
+        Fome = fome;
+        Felicidade = felicidade;
+        Energia = energia;
+    }
+
     // Diminui o estado de fome conforme o alimento escolhido
     public string? Alimentar()
     {
@@ -47,6 +59,7 @@ public class Tamagotchi
 
             return null;
         }
+
         // Cada alimento reduz a fome numa quantidade diferente
         int reducao = numero switch
         {

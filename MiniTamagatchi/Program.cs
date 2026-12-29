@@ -1,4 +1,6 @@
-﻿Console.OutputEncoding = System.Text.Encoding.UTF8; //para aceitar caracteres esquesitos
+﻿using System.Text.Json;
+
+Console.OutputEncoding = System.Text.Encoding.UTF8; //para aceitar caracteres esquesitos
 Console.WriteLine("Bem vindo ao Mini Tamagotchi!");
 
 // Guarda o pet e o nome do jogador durante esta sessão
@@ -22,8 +24,75 @@ while (tamagotchi == null)
     switch (opcaoInicial)
     {
         case 1:
-            //continuar o jogo está em processo...
-            Console.WriteLine("Esta opção ainda não está disponível.");
+            List<JogoSalvo> saves;
+            try
+            {
+                saves = SaveManager.Carregar();
+            }
+            catch (Exception erro) when (
+                erro is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
+            {
+                Console.WriteLine($"Não foi possível carregar os saves: {erro.Message}");
+                break;
+            }
+
+            if (saves.Count == 0)
+            {
+                Console.WriteLine("Ainda não existem versões salvas.");
+                Console.WriteLine("1. Voltar atrás");
+
+                while (!int.TryParse(Console.ReadLine(), out int opcaoVoltar) || opcaoVoltar != 1)
+                {
+                    Console.WriteLine("Escolha inválida. Escreve 1 para voltar atrás.");
+                }
+
+                break;
+            }
+
+            bool escolherSave = true;
+            while (escolherSave)
+            {
+                Console.WriteLine("Versões salvas (da mais recente para a mais antiga):");
+                for (int i = 0; i < saves.Count; i++)
+                {
+                    JogoSalvo save = saves[i];
+                    Console.WriteLine(
+                        $"{i + 1}. {save.NomeTamagotchi} ({save.Especie}) - {save.DataSalvamento:dd/MM/yyyy HH:mm}");
+                }
+
+                Console.WriteLine($"{saves.Count + 1}. Voltar atrás");
+                if (!int.TryParse(Console.ReadLine(), out int opcaoSave))
+                {
+                    Console.WriteLine("Escolha inválida.");
+                    continue;
+                }
+
+                if (opcaoSave == saves.Count + 1)
+                {
+                    escolherSave = false;
+                    continue;
+                }
+
+                if (opcaoSave < 1 || opcaoSave > saves.Count)
+                {
+                    Console.WriteLine("Escolha inválida.");
+                    continue;
+                }
+
+                try
+                {
+                    JogoSalvo saveEscolhido = saves[opcaoSave - 1];
+                    tamagotchi = saveEscolhido.RestaurarTamagotchi();
+                    nomeJogador = saveEscolhido.NomeJogador;
+                    escolherSave = false;
+                }
+                catch (InvalidDataException erro)
+                {
+                    Console.WriteLine($"Não foi possível carregar esta versão: {erro.Message}");
+                    escolherSave = false;
+                }
+            }
+
             break;
         case 2://novo jogo
             Console.WriteLine("Escreve o teu nome:");
@@ -127,8 +196,9 @@ while (continuar)
         Console.WriteLine("1. Alimentar");
         Console.WriteLine("2. Brincar");
         Console.WriteLine("3. Dormir");
-        Console.WriteLine("4. Voltar atrás");
-        Console.WriteLine("5. Sair");
+        Console.WriteLine("4. Guardar jogo");
+        Console.WriteLine("5. Voltar atrás");
+        Console.WriteLine("6. Sair");
 
         if (!int.TryParse(Console.ReadLine(), out int opcao))
         {
@@ -151,9 +221,23 @@ while (continuar)
                 Console.WriteLine($"{tamagotchi.Nome} ainda não sabe dormir.");
                 break;
             case 4:
-                voltarAtras = true;
+                try
+                {
+                    SaveManager.Guardar(JogoSalvo.Criar(nomeJogador, tamagotchi));
+                    mensagemAcao = $"Jogo guardado em: {SaveManager.CaminhoFicheiro}";
+                    voltarAtras = true;
+                }
+                catch (Exception erro) when (
+                    erro is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
+                {
+                    Console.WriteLine($"Não foi possível guardar o jogo: {erro.Message}");
+                }
+
                 break;
             case 5:
+                voltarAtras = true;
+                break;
+            case 6:
                 continuar = false;
                 Console.WriteLine("Até à próxima!");
                 break;
