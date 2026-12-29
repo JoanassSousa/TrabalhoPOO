@@ -103,12 +103,49 @@ public class Tamagotchi
         Console.WriteLine();
 
         // Desenho do pet e estados apresentados lado a lado, linha a linha
-        string[] imagem =
+        string[] imagem = Especie.ToUpperInvariant() switch
         {
-            "  ╱|、",
-            " (˚ˎ 。7",
-            "  |、˜〵",
-            "  じしˍ,)ノ"
+            "CACHORRO" => new[]
+            {
+                "╭━┳━╭━╭━╮╮",
+                "┃┈┈┈┣▅╋▅┫┃",
+                "┃┈┃┈╰━╰━━━━━━╮",
+                "╰┳╯┈┈┈┈┈┈┈┈┈◢▉◣",
+                "╲┃┈┈┈┈┈┈┈┈┈▉▉▉",
+                "╲┃┈┈┈┈┈┈┈┈┈◥▉◤",
+                "╲┃┈┈┈┈╭━┳━━━━╯",
+                "╲┣━━━━━━┫"
+            },
+            "COELHO" => new[]
+            {
+                " ⢀⣀⠀⠀⠀⠀⠀⠀⢀⣀⠀",
+                "⢠⣯⢬⣷⡀⠀⠀⣴⡯⢌⣧",
+                "⠸⣿⠀⠹⣷⠀⢸⡝⠀⢸⡿",
+                "⠀⠻⣧⣀⣿⣦⣼⡁⣠⣿⠃",
+                "⠀⢀⡾⠋⠀⠀⠀⠈⠙⣯⠀",
+                "⠀⣾⠀⠀⠀⠀⠀⠀⠀⠀⠸⡆",
+                "⢰⡧⢄⢰⡆⠀⢰⡆⡠⢄⣧",
+                "⠀⠳⣼⣤⣤⣤⣤⣤⣧⠾⠁"
+            },
+            "PINGUIM" => new[]
+            {
+                "   ~",
+                " (o o)",
+                " / V \\",
+                "/( _ )\\",
+                " ^^ ^^"
+            },
+            "HAMSTER" => new[]
+            {
+                "₍ᐢ·͈༝·͈ᐢ₎"
+            },
+            _ => new[]
+            {
+                "  ╱|、",
+                " (˚ˎ 。7",
+                "  |、˜〵",
+                "  じしˍ,)ノ"
+            }
         };
         string[] status =
         {
@@ -118,10 +155,20 @@ public class Tamagotchi
             $"Energia: {Energia}/100"
         };
 
-        for (int i = 0; i < imagem.Length; i++)
+        int larguraImagem = Math.Max(18, imagem.Max(linha => linha.Length) + 2);
+        int numeroLinhas = Math.Max(imagem.Length, status.Length);
+
+        for (int i = 0; i < numeroLinhas; i++)
         {
-            Console.Write(imagem[i].PadRight(18));
-            Console.WriteLine(status[i]);
+            string desenho = i < imagem.Length ? imagem[i] : string.Empty;
+            if (i < status.Length)
+            {
+                Console.WriteLine(desenho.PadRight(larguraImagem) + status[i]);
+            }
+            else
+            {
+                Console.WriteLine(desenho);
+            }
         }
 
         Console.WriteLine();
