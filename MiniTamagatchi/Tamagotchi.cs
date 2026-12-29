@@ -7,19 +7,21 @@ public class Tamagotchi
     public int Felicidade { get; private set; }
     public int Energia { get; private set; }
 
-    // Cria um pet com os três estados no valor inicial de 50
+    // Cria um pet com fome a 100 e os restantes estados a 50
     public Tamagotchi(string nome, string especie)
     {
         Nome = nome;
         Especie = especie;
-        Fome = 50;
+        Fome = 100;
         Felicidade = 50;
         Energia = 50;
     }
 
     internal void RestaurarEstado(int fome, int felicidade, int energia)
     {
-        if (fome is < 0 or > 100 || felicidade is < 0 or > 100 || energia is < 0 or > 100)
+        if (fome is < 0 or > 100 ||
+            felicidade is < 0 or > 100 ||
+            energia is < 0 or > 100)
         {
             throw new InvalidDataException("Os estados do Tamagotchi no ficheiro de save são inválidos.");
         }
@@ -30,39 +32,11 @@ public class Tamagotchi
     }
 
     // Diminui o estado de fome conforme o alimento escolhido
-    public string? Alimentar()
+    public string Alimentar(int numero)
     {
-        if (Energia == 0)
+        if (Fome == 0)
         {
-            return $"{Nome} está sem energia.";
-        }
-
-        if (!Console.IsOutputRedirected)
-        {
-            Console.Clear();
-        }
-
-        Console.WriteLine($"Escolhe um alimento para {Nome}:");
-        Console.WriteLine("1. Pão");
-        Console.WriteLine("2. Fruta");
-        Console.WriteLine("3. Carne");
-        Console.WriteLine("4. Cancelar / voltar atrás");
-
-        // Confirma que a escolha introduzida é um número
-        if (!int.TryParse(Console.ReadLine(), out int numero))
-        {
-            Console.WriteLine("Escolha inválida.");
-            return null;
-        }
-
-        if (numero == 4)
-        {
-            if (!Console.IsOutputRedirected)
-            {
-                Console.Clear();
-            }
-
-            return null;
+            return $"{Nome} está sem fome e não pode comer.";
         }
 
         // Cada alimento reduz a fome numa quantidade diferente
@@ -71,14 +45,8 @@ public class Tamagotchi
             1 => 10,
             2 => 15,
             3 => 20,
-            _ => 0
+            _ => throw new ArgumentOutOfRangeException(nameof(numero), "Alimento inválido.")
         };
-
-        if (reducao == 0)
-        {
-            Console.WriteLine("Escolha inválida.");
-            return null;
-        }
 
         // Impede que a fome fique abaixo de 0
         Fome = Math.Max(0, Fome - reducao);
@@ -97,6 +65,11 @@ public class Tamagotchi
     // Brincar aumenta a felicidade e gasta energia, mantendo os valores entre 0 e 100.
     public string Brincar()
     {
+        if (Fome >= 70)
+        {
+            return $"{Nome} está com muita fome e não pode brincar.";
+        }
+
         if (Energia == 0)
         {
             return $"{Nome} está sem energia.";
@@ -110,6 +83,16 @@ public class Tamagotchi
 
     public string Dormir()
     {
+        if (Energia == 100)
+        {
+            return $"{Nome} não tem sono e não pode dormir.";
+        }
+
+        if (Fome >= 70)
+        {
+            return $"{Nome} está com muita fome e não pode dormir.";
+        }
+
         Energia = 100;
         return $"{Nome} dormiu e recuperou a energia!";
     }

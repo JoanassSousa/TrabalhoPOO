@@ -97,6 +97,13 @@ while (tamagotchi == null)
         case 2://novo jogo
             Console.WriteLine("Escreve o teu nome:");
             nomeJogador = Console.ReadLine() ?? "";
+            while (string.IsNullOrWhiteSpace(nomeJogador))
+            {
+                Console.WriteLine("O nome do jogador não pode ficar vazio.");
+                Console.WriteLine("Escreve o teu nome:");
+                nomeJogador = Console.ReadLine() ?? "";
+            }
+
             if (!Console.IsOutputRedirected)
             {
                 Console.Clear();
@@ -208,7 +215,32 @@ while (continuar)
             continue;
         }
 
-        if (tamagotchi.Energia == 0 && opcao != 3)
+        if (opcao == 1 && tamagotchi.Fome == 0)
+        {
+            Console.WriteLine($"{tamagotchi.Nome} está sem fome e não pode comer.");
+            continue;
+        }
+
+        if (opcao == 2 && tamagotchi.Fome >= 70)
+        {
+            Console.WriteLine($"{tamagotchi.Nome} está com muita fome e não pode brincar.");
+            continue;
+        }
+
+        if (opcao == 3 && tamagotchi.Energia == 100)
+        {
+            Console.WriteLine($"{tamagotchi.Nome} não tem sono e não pode dormir.");
+            continue;
+        }
+
+        if (opcao == 3 && tamagotchi.Fome >= 70)
+        {
+            Console.WriteLine($"{tamagotchi.Nome} está com muita fome e não pode dormir.");
+            continue;
+        }
+
+        // Impede alimentar ou brincar quando o pet está sem energia
+        if (tamagotchi.Energia == 0 && (opcao == 1 || opcao == 2))
         {
             Console.WriteLine($"{tamagotchi.Nome} está sem energia.");
             continue;
@@ -218,8 +250,41 @@ while (continuar)
         switch (opcao)
         {
             case 1:
-                mensagemAcao = tamagotchi.Alimentar();
-                voltarAtras = mensagemAcao != null;
+                if (!Console.IsOutputRedirected)
+                {
+                    Console.Clear();
+                }
+
+                Console.WriteLine($"Escolhe um alimento para {tamagotchi.Nome}:");
+                Console.WriteLine("1. Pão");
+                Console.WriteLine("2. Fruta");
+                Console.WriteLine("3. Carne");
+                Console.WriteLine("4. Cancelar / voltar atrás");
+
+                if (!int.TryParse(Console.ReadLine(), out int alimentoEscolhido))
+                {
+                    Console.WriteLine("Escolha inválida.");
+                    break;
+                }
+
+                if (alimentoEscolhido == 4)
+                {
+                    if (!Console.IsOutputRedirected)
+                    {
+                        Console.Clear();
+                    }
+
+                    break;
+                }
+
+                if (alimentoEscolhido is < 1 or > 3)
+                {
+                    Console.WriteLine("Escolha inválida.");
+                    break;
+                }
+
+                mensagemAcao = tamagotchi.Alimentar(alimentoEscolhido);
+                voltarAtras = true;
                 break;
             case 2:
                 mensagemAcao = tamagotchi.Brincar();
